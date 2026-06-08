@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบออกเกียรติบัตร — AMR Asia</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amr-red: #C8102E;
+    --amr-dark: #1a1a2e;
+    --amr-grey: #6b7280;
+    --amr-light: #f8f9fa;
+    --sidebar-w: 360px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: #e8eaf0;
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ─── SIDEBAR ─────────────────────────────────── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: #fff;
+    box-shadow: 4px 0 20px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    background: var(--amr-red);
+    color: #fff;
+    padding: 20px 24px;
+  }
+  .sidebar-header h1 { font-size: 16px; font-weight: 700; }
+  .sidebar-header p { font-size: 12px; opacity: .8; margin-top: 4px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid #e5e7eb;
+    background: #f9fafb;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    background: transparent;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--amr-grey);
+    cursor: pointer;
+    transition: all .2s;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+  }
+  .tab-btn.active {
+    color: var(--amr-red);
+    border-bottom-color: var(--amr-red);
+    background: #fff;
+  }
+
+  .tab-content { display: none; padding: 20px; flex: 1; }
+  .tab-content.active { display: block; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .field-group input[type="text"],
+  .field-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    color: #1f2937;
+    transition: border-color .2s;
+    resize: vertical;
+  }
+  .field-group input[type="text"]:focus,
+  .field-group textarea:focus {
+    outline: none;
+    border-color: var(--amr-red);
+    box-shadow: 0 0 0 3px rgba(200,16,46,.1);
+  }
+
+  /* Upload boxes */
+  .upload-box {
+    border: 2px dashed #d1d5db;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    background: #fafafa;
+  }
+  .upload-box:hover { border-color: var(--amr-red); background: #fff5f6; }
+  .upload-box input { display: none; }
+  .upload-box .icon { font-size: 28px; margin-bottom: 6px; }
+  .upload-box .label { font-size: 13px; color: var(--amr-grey); }
+  .upload-box .preview-img {
+    max-height: 80px;
+    max-width: 100%;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+    border-radius: 6px;
+  }
+
+  /* Names textarea */
+  #names-textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    line-height: 1.8;
+  }
+  #names-textarea:focus {
+    outline: none;
+    border-color: var(--amr-red);
+    box-shadow: 0 0 0 3px rgba(200,16,46,.1);
+  }
+
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--amr-red);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+
+  .print-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--amr-red);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .print-btn:hover { background: #a50d25; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(200,16,46,.3); }
+
+  .divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 16px 0;
+  }
+
+  .tip {
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    color: #92400e;
+    line-height: 1.6;
+  }
+
+  /* ─── MAIN (preview area) ─────────────────────── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 32px 40px;
+    min-height: 100vh;
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .preview-header h2 { font-size: 18px; font-weight: 700; color: #374151; }
+  .preview-header p { font-size: 13px; color: var(--amr-grey); margin-top: 2px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: #9ca3af;
+  }
+  .empty-state .icon { font-size: 64px; margin-bottom: 16px; }
+  .empty-state p { font-size: 15px; }
+
+  /* ─── CERTIFICATE ─────────────────────────────── */
+  .cert-page {
+    width: 297mm;
+    height: 210mm;
+    background: #fff;
+    margin: 0 auto 32px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,.15);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  /* Decorative border */
+  .cert-page::before {
+    content: '';
+    position: absolute;
+    inset: 10mm;
+    border: 2px solid var(--amr-red);
+    pointer-events: none;
+  }
+  .cert-page::after {
+    content: '';
+    position: absolute;
+    inset: 12mm;
+    border: .5px solid #e2c9cd;
+    pointer-events: none;
+  }
+
+  /* Corner ornaments */
+  .cert-corner {
+    position: absolute;
+    width: 20mm;
+    height: 20mm;
+  }
+  .cert-corner.tl { top: 7mm; left: 7mm; border-top: 3px solid var(--amr-red); border-left: 3px solid var(--amr-red); border-radius: 2px 0 0 0; }
+  .cert-corner.tr { top: 7mm; right: 7mm; border-top: 3px solid var(--amr-red); border-right: 3px solid var(--amr-red); border-radius: 0 2px 0 0; }
+  .cert-corner.bl { bottom: 7mm; left: 7mm; border-bottom: 3px solid var(--amr-red); border-left: 3px solid var(--amr-red); border-radius: 0 0 0 2px; }
+  .cert-corner.br { bottom: 7mm; right: 7mm; border-bottom: 3px solid var(--amr-red); border-right: 3px solid var(--amr-red); border-radius: 0 0 2px 0; }
+
+  /* Background watermark pattern */
+  .cert-bg-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: .03;
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--amr-red) 0, var(--amr-red) 1px,
+      transparent 0, transparent 50%
+    );
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+
+  .cert-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 14mm 20mm;
+    width: 100%;
+  }
+
+  .cert-logo {
+    max-height: 18mm;
+    max-width: 60mm;
+    object-fit: contain;
+    margin-bottom: 5mm;
+  }
+
+  .cert-logo-placeholder {
+    height: 12mm;
+    display: flex;
+    align-items: center;
+    margin-bottom: 5mm;
+  }
+  .cert-logo-placeholder span {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--amr-red);
+    letter-spacing: 2px;
+  }
+
+  .cert-divider-line {
+    width: 80mm;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--amr-red), transparent);
+    margin: 3mm 0;
+  }
+
+  .cert-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--amr-red);
+    letter-spacing: 3px;
+    margin-bottom: 2mm;
+    line-height: 1.2;
+  }
+
+  .cert-subtitle {
+    font-size: 12px;
+    color: var(--amr-grey);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 4mm;
+  }
+
+  .cert-body-text {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 3mm;
+  }
+
+  .cert-name {
+    font-size: 34px;
+    font-weight: 800;
+    color: #111;
+    margin: 2mm 0 3mm;
+    line-height: 1.2;
+    letter-spacing: .5px;
+  }
+
+  .cert-course-line {
+    font-size: 13px;
+    color: #4b5563;
+    margin-bottom: 1mm;
+  }
+  .cert-course-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--amr-red);
+    margin-bottom: 4mm;
+  }
+
+  .cert-date-area {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 6mm;
+  }
+
+  /* Signature block */
+  .cert-sig-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 120px;
+  }
+  .cert-sig-img {
+    max-height: 14mm;
+    max-width: 50mm;
+    object-fit: contain;
+    margin-bottom: 2mm;
+  }
+  .cert-sig-line {
+    width: 50mm;
+    height: 1px;
+    background: #374151;
+    margin-bottom: 2mm;
+  }
+  .cert-sig-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1.3;
+  }
+  .cert-sig-pos {
+    font-size: 11px;
+    color: var(--amr-grey);
+  }
+
+  /* ─── PRINT ───────────────────────────────────── */
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    body { background: #fff; }
+
+    #sidebar,
+    .preview-header,
+    .no-print { display: none !important; }
+
+    #main {
+      margin-left: 0;
+      padding: 0;
+    }
+
+    .cert-page {
+      box-shadow: none;
+      margin: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+
+  /* Scale preview for screen */
+  @media screen {
+    .cert-page {
+      transform-origin: top center;
+      transform: scale(0.65);
+      margin-bottom: -60mm;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ──────────────────────────────────────── -->
+<div id="sidebar">
+  <div class="sidebar-header">
+    <h1>🎓 ระบบออกเกียรติบัตร</h1>
+    <p>AMR Asia Public Company Limited</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('settings')">⚙️ ตั้งค่า</button>
+    <button class="tab-btn" onclick="switchTab('names')">👥 รายชื่อ</button>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-content active" id="tab-settings">
+
+    <div class="field-group">
+      <label>โลโก้บริษัท</label>
+      <div class="upload-box" onclick="document.getElementById('logo-input').click()">
+        <input type="file" id="logo-input" accept="image/*" onchange="handleLogoUpload(this)">
+        <div id="logo-preview-wrap">
+          <div class="icon">🏢</div>
+          <div class="label">คลิกเพื่ออัปโหลดโลโก้<br><small>PNG, JPG, SVG — แนะนำพื้นหลังใส</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>ลายเซ็นผู้บริหาร</label>
+      <div class="upload-box" onclick="document.getElementById('sig-input').click()">
+        <input type="file" id="sig-input" accept="image/*" onchange="handleSigUpload(this)">
+        <div id="sig-preview-wrap">
+          <div class="icon">✍️</div>
+          <div class="label">คลิกเพื่ออัปโหลดลายเซ็น<br><small>PNG พื้นหลังใสจะสวยที่สุด</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-group">
+      <label>ชื่อหลักสูตร</label>
+      <textarea id="input-course" rows="3" placeholder="เช่น การพัฒนาทักษะการขายเชิงคุณค่า&#10;(Value Selling)"
+        oninput="updatePreviews()"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>วันที่ออกประกาศ</label>
+      <input type="text" id="input-date" placeholder="เช่น ๑ มีนาคม ๒๕๖๙"
+        oninput="updatePreviews()">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-group">
+      <label>ชื่อผู้บริหาร</label>
+      <input type="text" id="input-exec-name" placeholder="เช่น นายธนชาติ พรกิตติทยา"
+        oninput="updatePreviews()">
+    </div>
+
+    <div class="field-group">
+      <label>ตำแหน่งผู้บริหาร</label>
+      <input type="text" id="input-exec-pos" placeholder="เช่น กรรมการผู้จัดการ"
+        oninput="updatePreviews()">
+    </div>
+
+    <div class="tip">
+      💡 การเปลี่ยนแปลงจะอัปเดต Preview ทันที ก่อนพิมพ์ให้ตรวจสอบใน Preview ให้ถูกต้องก่อน
+    </div>
+  </div>
+
+  <!-- NAMES TAB -->
+  <div class="tab-content" id="tab-names">
+    <div class="field-group">
+      <label>รายชื่อพนักงาน</label>
+      <textarea id="names-textarea" placeholder="วางรายชื่อที่นี่ — 1 คน ต่อ 1 บรรทัด&#10;&#10;เช่น&#10;นายสมชาย ใจดี&#10;นางสาวสมหญิง รักงาน&#10;นายพิชัย มุ่งมั่น"
+        oninput="updateNames()"></textarea>
+      <div class="count-badge">
+        🎓 จะออกเกียรติบัตร <span id="cert-count">0</span> ใบ
+      </div>
+    </div>
+
+    <div class="tip">
+      📋 สามารถคัดลอกจาก Excel แล้ววางได้เลย ระบบจะแยกชื่อตามบรรทัดโดยอัตโนมัติ
+    </div>
+
+    <button class="print-btn" onclick="window.print()">
+      🖨️ พิมพ์ / บันทึก PDF
+    </button>
+  </div>
+</div>
+
+<!-- ─── MAIN PREVIEW ──────────────────────────────────── -->
+<div id="main">
+  <div class="preview-header no-print">
+    <div>
+      <h2>🔍 ตัวอย่างเกียรติบัตร (Preview)</h2>
+      <p>ขนาดจริง A4 แนวนอน · อัปเดตทันทีเมื่อแก้ไขข้อมูล</p>
+    </div>
+  </div>
+
+  <div id="preview-container">
+    <div class="empty-state no-print">
+      <div class="icon">🏆</div>
+      <p>กรอกรายชื่อในแท็บ "รายชื่อ" เพื่อดูตัวอย่าง</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─── State ───────────────────────────────────────────────
+  let logoDataUrl = null;
+  let sigDataUrl = null;
+
+  // ─── Tab switching ───────────────────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ─── File upload helpers ─────────────────────────────────
+  function handleLogoUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      logoDataUrl = e.target.result;
+      const wrap = document.getElementById('logo-preview-wrap');
+      wrap.innerHTML = `<img src="${logoDataUrl}" class="preview-img" alt="Logo">`;
+      updatePreviews();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleSigUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      sigDataUrl = e.target.result;
+      const wrap = document.getElementById('sig-preview-wrap');
+      wrap.innerHTML = `<img src="${sigDataUrl}" class="preview-img" alt="Signature">`;
+      updatePreviews();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ─── Get values ──────────────────────────────────────────
+  function getVal(id) {
+    return (document.getElementById(id).value || '').trim();
+  }
+
+  function getNames() {
+    const raw = document.getElementById('names-textarea').value;
+    return raw.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+  }
+
+  // ─── Build single certificate HTML ──────────────────────
+  function buildCert(name) {
+    const course = getVal('input-course');
+    const date = getVal('input-date');
+    const execName = getVal('input-exec-name');
+    const execPos = getVal('input-exec-pos');
+
+    const logoHTML = logoDataUrl
+      ? `<img src="${logoDataUrl}" class="cert-logo" alt="Logo">`
+      : `<div class="cert-logo-placeholder"><span>AMR ASIA</span></div>`;
+
+    const sigHTML = sigDataUrl
+      ? `<img src="${sigDataUrl}" class="cert-sig-img" alt="Signature">`
+      : `<div style="height:14mm"></div>`;
+
+    const courseDisplay = course
+      ? `<div class="cert-course-line">ได้ผ่านการอบรมหลักสูตร</div>
+         <div class="cert-course-name">"${course}"</div>`
+      : `<div class="cert-course-line" style="color:#d1d5db">ชื่อหลักสูตร</div>`;
+
+    const dateDisplay = date
+      ? `<div class="cert-date-area">ให้ไว้ ณ วันที่ ${date}</div>`
+      : `<div class="cert-date-area" style="color:#d1d5db">ให้ไว้ ณ วันที่ ...</div>`;
+
+    return `
+      <div class="cert-page">
+        <div class="cert-bg-pattern"></div>
+        <div class="cert-corner tl"></div>
+        <div class="cert-corner tr"></div>
+        <div class="cert-corner bl"></div>
+        <div class="cert-corner br"></div>
+
+        <div class="cert-body">
+          ${logoHTML}
+
+          <div class="cert-divider-line"></div>
+
+          <div class="cert-title">ประกาศนียบัตรเชิดชูเกียรติ</div>
+          <div class="cert-subtitle">Certificate of Achievement</div>
+
+          <div class="cert-divider-line" style="width:40mm; margin-bottom:4mm"></div>
+
+          <div class="cert-body-text">ฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
+
+          <div class="cert-name">${name || 'ชื่อ-นามสกุล'}</div>
+
+          ${courseDisplay}
+
+          ${dateDisplay}
+
+          <div class="cert-sig-block">
+            ${sigHTML}
+            <div class="cert-sig-line"></div>
+            <div class="cert-sig-name">${execName || 'ชื่อผู้บริหาร'}</div>
+            <div class="cert-sig-pos">${execPos || 'ตำแหน่ง'}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── Update count badge ──────────────────────────────────
+  function updateNames() {
+    const names = getNames();
+    document.getElementById('cert-count').textContent = names.length;
+    updatePreviews();
+  }
+
+  // ─── Rebuild all preview certs ───────────────────────────
+  function updatePreviews() {
+    const names = getNames();
+    const container = document.getElementById('preview-container');
+
+    if (names.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state no-print">
+          <div class="icon">🏆</div>
+          <p>กรอกรายชื่อในแท็บ "รายชื่อ" เพื่อดูตัวอย่าง</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = names.map(n => buildCert(n)).join('');
+  }
+</script>
+</body>
+</html>
